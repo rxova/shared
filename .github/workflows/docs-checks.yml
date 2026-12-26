@@ -25,7 +25,7 @@ on:
         description: Node.js version.
         type: string
         required: false
-        default: "24"
+        default: "26"
       command:
         description: The checks to run from the repository root.
         type: string

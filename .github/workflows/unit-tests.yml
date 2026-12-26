@@ -17,10 +17,10 @@ on:
   workflow_call:
     inputs:
       node-versions:
-        description: JSON array of Node.js versions. The default is the `engines` major and current LTS.
+        description: JSON array of Node.js versions. The default is the `engines` major, the previous LTS and the current one.
         type: string
         required: false
-        default: "[22, 24]"
+        default: "[22, 24, 26]"
       operating-systems:
         description: >-
           JSON array of runners. Path separators, line endings and the shell all differ on
@@ -34,7 +34,9 @@ on:
         required: false
         default: pnpm test
       coverage-node-version:
-        description: The leg that uploads coverage, with `coverage-os`. Empty uploads nothing.
+        description: >-
+          The leg that uploads coverage, with `coverage-os`. It has to be one of `node-versions`:
+          set it too when they leave 24 out, or nothing uploads. Empty uploads nothing.
         type: string
         required: false
         default: "24"

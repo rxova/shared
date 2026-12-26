@@ -61,7 +61,7 @@ on:
         description: Node.js version.
         type: string
         required: false
-        default: "24"
+        default: "26"
       node-options:
         description: NODE_OPTIONS for every step (the caller's workflow `env` does not reach here).
         type: string

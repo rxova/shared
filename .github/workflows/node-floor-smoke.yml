@@ -24,7 +24,7 @@ on:
         description: Node.js version for the toolchain (install and build), before the switch.
         type: string
         required: false
-        default: "24"
+        default: "26"
       build-command:
         description: Builds the published packages and @rxova/repo-config's bin if it is built in this repository.
         type: string

@@ -28,7 +28,7 @@ on:
         description: Node.js version.
         type: string
         required: false
-        default: "24"
+        default: "26"
       verify-command:
         description: >-
           Runs before publishing — a snapshot goes to the real registry, and a
