@@ -173,10 +173,10 @@ describe("rxova()", { timeout: 30_000 }, () => {
       "src/lib.ts",
     );
     expect(severity(custom["@typescript-eslint/no-unnecessary-condition"])).toBe(0);
-    const config = (await eslint(rxova({ ...strict, tests: true })).calculateConfigForFile(
+    const config = await eslint(rxova({ ...strict, tests: true })).calculateConfigForFile(
       join(root, "src/lib.test.ts"),
-    )) as Linter.Config;
-    expect(Object.keys(config.languageOptions?.globals ?? {})).toEqual(
+    );
+    expect(Object.keys(config?.languageOptions.globals ?? {})).toEqual(
       expect.arrayContaining(["vi", "jest", "window", "process"]),
     );
   });
@@ -202,20 +202,20 @@ describe("rxova()", { timeout: 30_000 }, () => {
     expect(messages).not.toContain("react-hooks/rules-of-hooks");
     expect(messages).not.toContain("jsx-a11y/alt-text");
     expect(severity((await rulesFor(config, "src/lib.ts"))["react/jsx-key"])).toBe(2);
-    const named = (await eslint(
+    const named = await eslint(
       rxova({ ...base(), react: { additionalHooks: "(useSafeLayoutEffect)" } }),
-    ).calculateConfigForFile(join(root, "src/view.tsx"))) as Linter.Config;
-    expect(named.settings?.["react-hooks"]).toEqual({
+    ).calculateConfigForFile(join(root, "src/view.tsx"));
+    expect(named?.settings?.["react-hooks"]).toEqual({
       additionalEffectHooks: "(useSafeLayoutEffect)",
     });
   });
 
   it("parses and lints .astro files with astro", async () => {
     expect(await lint(rxova({ ...base(), astro: true }), "src/page.astro")).toEqual([]);
-    const config = (await eslint(rxova({ ...base(), astro: true })).calculateConfigForFile(
+    const config = await eslint(rxova({ ...base(), astro: true })).calculateConfigForFile(
       join(root, "src/page.astro"),
-    )) as Linter.Config;
-    expect(config.languageOptions?.globals).toMatchObject({ window: false });
+    );
+    expect(config?.languageOptions.globals).toMatchObject({ window: false });
     // Without the layer no config matches `.astro`, so ESLint skips those files.
     expect(await eslint(rxova(base())).isPathIgnored(join(root, "src/page.astro"))).toBe(true);
   });
