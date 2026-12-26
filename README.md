@@ -129,10 +129,11 @@ the verify script, the pre-push hook, lint-staged, commitlint, tsdown and Vitest
 
 ## Developing this repo
 
-Node 22.13 or newer, and pnpm through Corepack:
+Node 26 or newer (`.nvmrc` pins the version), and pnpm through Corepack, which Node no longer bundles.
+The published packages keep the older floor in their own `engines`:
 
 ```sh
-corepack enable
+npm install --global corepack && corepack enable
 pnpm install        # dependencies and git hooks
 pnpm test           # unit tests, coverage enforced per file
 pnpm docs           # the docs site (apps/docs) on a local dev server

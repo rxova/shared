@@ -22,7 +22,7 @@ body:
     attributes:
       label: Environment
       description: Node version, operating system, and bundler or runtime if relevant.
-      placeholder: "Node 24, macOS 26"
+      placeholder: "Node 26, macOS 26"
     validations:
       required: true
 
