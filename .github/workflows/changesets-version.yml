@@ -44,7 +44,7 @@ on:
         description: Node.js version.
         type: string
         required: false
-        default: "24"
+        default: "26"
       commit-message:
         description: The version commit's message.
         type: string

@@ -16,7 +16,7 @@ on:
         description: Node.js version.
         type: string
         required: false
-        default: "24"
+        default: "26"
       build-command:
         description: >-
           The build. The docs site is left out by default: `docs-build.yml` builds it at the
