@@ -45,6 +45,13 @@ on:
         type: string
         required: false
         default: "26"
+      runs-on:
+        description: >-
+          The runner label every job asks for, such as a self-hosted one from a repository
+          variable (`vars.LINUX_RUNNER || 'ubuntu-latest'`).
+        type: string
+        required: false
+        default: ubuntu-latest
       commit-message:
         description: The version commit's message.
         type: string
@@ -82,7 +89,7 @@ jobs:
   version:
     name: version packages
     if: ${{ !github.event.repository.is_template }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     env:
       # The version commit would otherwise fire the pre-commit hook. CI already

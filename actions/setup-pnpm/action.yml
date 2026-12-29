@@ -49,12 +49,33 @@ runs:
         fi
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
+    # A self-hosted runner can bring its own: pnpm on PATH, and a package store kept between
+    # jobs, named by `LOCAL_PNPM_STORE` in the runner's environment. Then nothing is fetched
+    # from, or saved to, the Actions cache. pnpm's cache directory goes with the store: it
+    # remembers which lockfiles passed the minimumReleaseAge check.
+    - name: Look for the runner's own pnpm and store
+      id: local
+      if: runner.environment == 'self-hosted'
+      shell: bash
+      env:
+        WANT: ${{ steps.pnpm-version.outputs.version }}
+      run: |
+        if [ -n "$WANT" ] && [ "$(pnpm --version 2>/dev/null)" = "$WANT" ]; then
+          echo 'pnpm=true' >> "$GITHUB_OUTPUT"
+        fi
+        if [ -n "$LOCAL_PNPM_STORE" ]; then
+          echo 'store=true' >> "$GITHUB_OUTPUT"
+          echo "pnpm_config_store_dir=$LOCAL_PNPM_STORE" >> "$GITHUB_ENV"
+          echo "pnpm_config_cache_dir=$LOCAL_PNPM_STORE/cache" >> "$GITHUB_ENV"
+        fi
+
     # Windows is deliberately left on the ordinary path. The fast path has to
     # put a directory on PATH itself, and a bash-style path written to
     # $GITHUB_PATH does not resolve for the non-bash steps that follow it there.
     # One job is not worth a PATH bug the others cannot reproduce.
     - name: Decide whether the install can be cached
       id: cacheable
+      if: steps.local.outputs.pnpm != 'true'
       shell: bash
       run: |
         if [ -n "${{ steps.pnpm-version.outputs.version }}" ] && [ "$RUNNER_OS" != "Windows" ]; then
@@ -118,7 +139,7 @@ runs:
     # variables, so the wait is capped here rather than left to the job
     # timeout. A cold install is worth ~40s of patience, not five minutes.
     - name: Setup pnpm
-      if: steps.restored.outputs.usable != 'true'
+      if: steps.local.outputs.pnpm != 'true' && steps.restored.outputs.usable != 'true'
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       env:
         npm_config_fetch_timeout: "20000"
@@ -131,7 +152,7 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         registry-url: ${{ inputs.registry-url }}
-        cache: pnpm
+        cache: ${{ steps.local.outputs.store != 'true' && 'pnpm' || '' }}
 
     # Asserted, not just reported. The fast path resolves pnpm itself, and the
     # failure it could cause — silently running a different pnpm than the one

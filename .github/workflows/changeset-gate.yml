@@ -27,6 +27,13 @@ on:
         type: string
         required: false
         default: "26"
+      runs-on:
+        description: >-
+          The runner label every job asks for, such as a self-hosted one from a repository
+          variable (`vars.LINUX_RUNNER || 'ubuntu-latest'`).
+        type: string
+        required: false
+        default: ubuntu-latest
       repo-config-command:
         description: How to run the rxova-repo-config bin.
         type: string
@@ -40,7 +47,7 @@ jobs:
   changeset:
     name: changeset present
     if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
