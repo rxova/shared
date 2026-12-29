@@ -44,6 +44,13 @@ on:
         type: string
         required: false
         default: "26"
+      runs-on:
+        description: >-
+          The runner label every job asks for, such as a self-hosted one from a repository
+          variable (`vars.LINUX_RUNNER || 'ubuntu-latest'`).
+        type: string
+        required: false
+        default: ubuntu-latest
       timeout-minutes:
         description: Each job's timeout.
         type: number
@@ -94,7 +101,7 @@ jobs:
   plan:
     # The lean shape's one job keeps the name `verify`, so its check does not move.
     name: ${{ inputs.fan-out && 'plan' || 'verify' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
@@ -205,7 +212,7 @@ jobs:
     if: >-
       inputs.fan-out && needs.plan.outputs.code-changed == 'true' &&
       needs.plan.outputs.matrix != '{"include":[]}'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
@@ -259,7 +266,7 @@ jobs:
     name: extra checks
     needs: [plan]
     if: inputs.fan-out && inputs.extra-command != '' && needs.plan.outputs.code-changed == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
